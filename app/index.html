@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthCare+ | Medical Appointment Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 32px 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #ffffff;
+      padding: 24px 28px;
+      border-bottom: 4px solid #10b981;
+    }
+    header h1 { font-size: 22px; font-weight: 700; }
+    header p { font-size: 13.5px; color: #cbd5e1; margin-top: 4px; }
+    main { padding: 26px 28px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    input:focus, select:focus {
+      outline: 2px solid #0ea5e9;
+      border-color: #0ea5e9;
+    }
+    .conditional-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .conditional-box[hidden] { display: none; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .checkbox-row input { width: 17px; height: 17px; cursor: pointer; }
+    .fee-summary {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .fee-label { font-size: 13.5px; color: #475569; }
+    .exemption-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #047857;
+      background: #d1fae5;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .exemption-badge[hidden] { display: none; }
+    .fee-amount {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .alert {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+    .alert[hidden] { display: none; }
+    button[type="submit"] {
+      width: 100%;
+      padding: 12px 18px;
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background: #0369a1; }
+    .confirmation {
+      margin-top: 20px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .confirmation[hidden] { display: none; }
+    .confirmation h2 {
+      font-size: 17px;
+      color: #065f46;
+      margin-bottom: 10px;
+    }
+    .confirmation p {
+      font-size: 13.5px;
+      color: #064e3b;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>HealthCare+ Appointment Booking</h1>
+      <p>Book your clinical appointment online · Business Rules Verification Portal</p>
+    </header>
+
+    <main>
+      <div id="errorAlert" class="alert" role="alert" hidden></div>
+
+      <form id="bookingForm" novalidate>
+        <div class="grid">
+          <div class="field full">
+            <label for="fullName">Patient Full Name</label>
+            <input id="fullName" name="fullName" type="text" placeholder="e.g. Maria Silva" />
+          </div>
+
+          <div class="field">
+            <label for="healthNumber">Health Number (9 digits)</label>
+            <input id="healthNumber" name="healthNumber" type="text" placeholder="e.g. 123456789" />
+          </div>
+
+          <div class="field">
+            <label for="age">Patient Age</label>
+            <input id="age" name="age" type="number" min="0" max="120" placeholder="e.g. 34" />
+          </div>
+
+          <div class="field">
+            <label for="specialty">Medical Specialty</label>
+            <select id="specialty" name="specialty">
+              <option value="general">General Practice (€7.00)</option>
+              <option value="cardiology">Cardiology (€15.00)</option>
+              <option value="pediatrics">Pediatrics (€7.00 · Under 18 only)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="appointmentDate">Appointment Date</label>
+            <input id="appointmentDate" name="appointmentDate" type="date" />
+          </div>
+        </div>
+
+        <div id="guardianSection" class="conditional-box" hidden>
+          <div class="field" style="margin-bottom: 0;">
+            <label for="guardianContact">Legal Guardian Contact</label>
+            <input
+              id="guardianContact"
+              name="guardianContact"
+              type="text"
+              placeholder="Guardian name or email (required for patients under 18)"
+            />
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input id="hasExemption" name="hasExemption" type="checkbox" />
+          <label for="hasExemption">Valid Fee Exemption Certificate</label>
+        </div>
+
+        <div class="checkbox-row">
+          <input id="gdprConsent" name="gdprConsent" type="checkbox" />
+          <label for="gdprConsent">I accept the GDPR clinical data processing policy</label>
+        </div>
+
+        <div class="fee-summary" data-testid="fee-summary">
+          <div>
+            <div class="fee-label">Estimated Co-payment Fee</div>
+            <div id="exemptionBadge" class="exemption-badge" data-testid="exemption-badge" hidden></div>
+          </div>
+          <div id="totalFee" class="fee-amount" data-testid="total-fee">€7.00</div>
+        </div>
+
+        <button type="submit">Confirm Appointment</button>
+      </form>
+
+      <section id="confirmationCard" class="confirmation" data-testid="confirmation-card" hidden>
+        <h2>Appointment Confirmed</h2>
+        <p><strong>Booking Reference:</strong> <span id="bookingRef" data-testid="booking-ref"></span></p>
+        <p><strong>Patient:</strong> <span id="summaryPatient"></span></p>
+        <p><strong>Health Number:</strong> <span id="summaryHealthNumber"></span></p>
+        <p><strong>Specialty:</strong> <span id="summarySpecialty"></span></p>
+        <p><strong>Date:</strong> <span id="summaryDate"></span></p>
+        <p><strong>Final Fee:</strong> <span id="summaryFee"></span></p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const fullNameInput = document.getElementById('fullName');
+    const healthNumberInput = document.getElementById('healthNumber');
+    const ageInput = document.getElementById('age');
+    const specialtySelect = document.getElementById('specialty');
+    const appointmentDateInput = document.getElementById('appointmentDate');
+    const guardianSection = document.getElementById('guardianSection');
+    const guardianContactInput = document.getElementById('guardianContact');
+    const hasExemptionInput = document.getElementById('hasExemption');
+    const gdprConsentInput = document.getElementById('gdprConsent');
+    const totalFeeEl = document.getElementById('totalFee');
+    const exemptionBadge = document.getElementById('exemptionBadge');
+    const errorAlert = document.getElementById('errorAlert');
+    const confirmationCard = document.getElementById('confirmationCard');
+
+    const SPECIALTY_NAMES = {
+      general: 'General Practice',
+      cardiology: 'Cardiology',
+      pediatrics: 'Pediatrics',
+    };
+
+    const BASE_FEES = {
+      general: 7,
+      cardiology: 15,
+      pediatrics: 7,
+    };
+
+    function parseAge() {
+      const raw = ageInput.value.trim();
+      if (raw === '') return null;
+      const parsed = Number(raw);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    function computeFee() {
+      const specialty = specialtySelect.value;
+      const age = parseAge();
+      let fee = BASE_FEES[specialty] ?? 7;
+      let exemptionReason = '';
+
+      if (age !== null && age >= 0 && age < 18) {
+        fee = 0;
+        exemptionReason = 'Fee Exemption Applied: Under 18';
+      } else if (age !== null && age >= 65) {
+        fee = 0;
+        exemptionReason = 'Fee Exemption Applied: Senior (65+)';
+      } else if (hasExemptionInput.checked) {
+        fee = 0;
+        exemptionReason = 'Fee Exemption Applied: Exemption Certificate';
+      }
+
+      totalFeeEl.textContent = `€${fee.toFixed(2)}`;
+      if (exemptionReason) {
+        exemptionBadge.textContent = exemptionReason;
+        exemptionBadge.hidden = false;
+      } else {
+        exemptionBadge.textContent = '';
+        exemptionBadge.hidden = true;
+      }
+      return `€${fee.toFixed(2)}`;
+    }
+
+    function syncConditionalFields() {
+      const age = parseAge();
+      const isMinor = age !== null && age >= 0 && age < 18;
+      guardianSection.hidden = !isMinor;
+      if (!isMinor) {
+        guardianContactInput.value = '';
+      }
+      computeFee();
+    }
+
+    function showError(message) {
+      errorAlert.textContent = message;
+      errorAlert.hidden = false;
+      confirmationCard.hidden = true;
+    }
+
+    function clearError() {
+      errorAlert.textContent = '';
+      errorAlert.hidden = true;
+    }
+
+    function validateBooking() {
+      const fullName = fullNameInput.value.trim();
+      const healthNumber = healthNumberInput.value.trim();
+      const age = parseAge();
+      const specialty = specialtySelect.value;
+      const date = appointmentDateInput.value.trim();
+      const guardian = guardianContactInput.value.trim();
+
+      if (!fullName) {
+        return 'Patient Full Name is required.';
+      }
+      // BR01: Health Number must be exactly 9 numeric digits.
+      if (!/^\d{9}$/.test(healthNumber)) {
+        return 'Health Number must contain exactly 9 numeric digits.';
+      }
+      if (age === null || age < 0 || age > 120) {
+        return 'Please enter a valid patient age between 0 and 120.';
+      }
+      // BR02: Legal Guardian Contact required for patients under 18.
+      if (age < 18 && !guardian) {
+        return 'Legal Guardian Contact is required for patients under 18.';
+      }
+      // BR03: Pediatrics restricted to patients under 18.
+      if (specialty === 'pediatrics' && age >= 18) {
+        return 'Pediatrics appointments are restricted to patients under 18 years old.';
+      }
+      if (!date) {
+        return 'Appointment Date is required.';
+      }
+      // BR05: GDPR consent required before booking confirmation.
+      if (!gdprConsentInput.checked) {
+        return 'GDPR clinical data consent is required to confirm booking.';
+      }
+      return null;
+    }
+
+    ageInput.addEventListener('input', syncConditionalFields);
+    specialtySelect.addEventListener('change', computeFee);
+    hasExemptionInput.addEventListener('change', computeFee);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      clearError();
+
+      const error = validateBooking();
+      if (error) {
+        showError(error);
+        return;
+      }
+
+      const finalFee = computeFee();
+      const refSuffix = healthNumberInput.value.trim().slice(-4);
+      document.getElementById('bookingRef').textContent = `APT-${refSuffix}01`;
+      document.getElementById('summaryPatient').textContent = fullNameInput.value.trim();
+      document.getElementById('summaryHealthNumber').textContent = healthNumberInput.value.trim();
+      document.getElementById('summarySpecialty').textContent = SPECIALTY_NAMES[specialtySelect.value];
+      document.getElementById('summaryDate').textContent = appointmentDateInput.value.trim();
+      document.getElementById('summaryFee').textContent = finalFee;
+
+      confirmationCard.hidden = false;
+    });
+
+    syncConditionalFields();
+  </script>
+</body>
+</html>
